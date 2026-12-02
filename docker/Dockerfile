@@ -1,6 +1,6 @@
 ARG PYTHON_VERSION=3.14
 
-FROM docker.io/python:${PYTHON_VERSION}-slim-trixie AS requirements
+FROM docker.io/python:${PYTHON_VERSION}-slim AS requirements
 
 
 # We install poetry in its own build stage to avoid its dependencies conflicting.
@@ -33,7 +33,7 @@ RUN if [ -z "$TEST_ONLY_IGNORE_POETRY_LOCKFILE" ]; then \
 ###
 ### Stage 1: builder
 ###
-FROM docker.io/library/python:${PYTHON_VERSION}-slim-trixie AS builder
+FROM docker.io/library/python:${PYTHON_VERSION}-slim AS builder
 
 RUN \
   --mount=type=cache,target=/var/cache/apt,sharing=locked \
@@ -82,7 +82,7 @@ RUN --mount=type=cache,target=/mcs/target,sharing=locked \
 ### Stage 2: runtime
 ###
 
-FROM docker.io/library/python:${PYTHON_VERSION}-slim-trixie
+FROM docker.io/library/python:${PYTHON_VERSION}-slim
 
 # Apply available security updates to the base image and install runtime tools.
 RUN apt-get update -qq \
