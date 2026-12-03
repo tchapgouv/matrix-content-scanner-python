@@ -1,4 +1,4 @@
-ARG PYTHON_VERSION=3.11
+ARG PYTHON_VERSION=3.14
 
 FROM docker.io/python:${PYTHON_VERSION}-slim AS requirements
 
@@ -84,13 +84,18 @@ RUN --mount=type=cache,target=/mcs/target,sharing=locked \
 
 FROM docker.io/library/python:${PYTHON_VERSION}-slim
 
-# Install libmagic & other useful tools.
-# We don't need to install libolm, because we're installing it with a
-# wheel from gitlab.matrix.org later, which comes with libolm already compiled.
-RUN apt-get update -qq && apt-get install -qq libmagic1 c-icap && rm -rf /var/lib/apt/lists/*
+# Apply available security updates to the base image and install runtime tools.
+RUN apt-get update -qq \
+  && apt-get upgrade -yqq \
+  && apt-get install -yqq --no-install-recommends libmagic1t64 c-icap \
+  && rm -rf /var/lib/apt/lists/*
 
 # Copy the necessary project files into the image.
 COPY --from=builder /install /usr/local
+
+# Packaging tools and their vendored dependencies are only needed at build time.
+RUN python -m pip check \
+  && python -m pip uninstall --yes pip setuptools wheel
 
 # Create the directory in which long-lived configuration and secrets will live. We switch
 # to it to ensure any automatically-generated secret is persisted when the container is
