@@ -84,10 +84,11 @@ RUN --mount=type=cache,target=/mcs/target,sharing=locked \
 
 FROM docker.io/library/python:${PYTHON_VERSION}-slim
 
-# Install libmagic & other useful tools.
-# We don't need to install libolm, because we're installing it with a
-# wheel from gitlab.matrix.org later, which comes with libolm already compiled.
-RUN apt-get update -qq && apt-get install -qq libmagic1 c-icap && rm -rf /var/lib/apt/lists/*
+# Apply available security updates to the base image and install runtime tools.
+RUN apt-get update -qq \
+  && apt-get upgrade -yqq \
+  && apt-get install -yqq --no-install-recommends libmagic1t64 c-icap \
+  && rm -rf /var/lib/apt/lists/*
 
 # Dependencies are already installed in the builder. Drop pip, the base image's
 # unversioned symlink, and the bootstrap wheel bundled with ensurepip.
