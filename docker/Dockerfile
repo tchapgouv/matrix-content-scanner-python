@@ -90,12 +90,15 @@ RUN apt-get update -qq \
   && apt-get install -yqq --no-install-recommends libmagic1t64 c-icap \
   && rm -rf /var/lib/apt/lists/*
 
+# Dependencies are already installed in the builder. Drop pip, the base image's
+# unversioned symlink, and the bootstrap wheel bundled with ensurepip.
+# These pip versions, although not used at all at runtime, can set off vuln scanners.
+RUN python -m pip uninstall --yes pip \
+  && rm -f /usr/local/bin/pip \
+  && rm -rf /usr/local/lib/python*/ensurepip
+
 # Copy the necessary project files into the image.
 COPY --from=builder /install /usr/local
-
-# Packaging tools and their vendored dependencies are only needed at build time.
-RUN python -m pip check \
-  && python -m pip uninstall --yes pip setuptools wheel
 
 # Create the directory in which long-lived configuration and secrets will live. We switch
 # to it to ensure any automatically-generated secret is persisted when the container is
