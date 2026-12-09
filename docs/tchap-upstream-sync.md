@@ -96,6 +96,30 @@ execution, registry publication and signing have not been tested locally.
 Python 3.11 and 3.15 remain covered by upstream's CI configuration; the local
 test run used Python 3.12.
 
+## CI follow-up, 2026-12-09
+
+Merge `55f4479` brought `tchap` into this branch. It reintroduced the
+`setuptools-rust` development dependency without a matching lockfile entry or
+content hash. In [run 48281113051](https://github.com/tchapgouv/matrix-content-scanner-python/actions/runs/48281113051),
+the Python 3.11 and 3.15 test jobs passed, but both the style and type-check jobs
+stopped at `poetry check --lock` during setup.
+
+The follow-up keeps the development dependency and regenerates the lockfile
+with Poetry 2.1.1, the version used by those jobs. It adds `setuptools-rust`,
+`setuptools` and `semantic-version` to the development group only. No package
+versions already present in the merge's lockfile are changed.
+
+The merge also restored a second runtime `pip` invocation after upstream's
+earlier step had already uninstalled `pip`. Remove that redundant step to
+avoid a subsequent Docker build failure; keep upstream's `pip` and `ensurepip`
+cleanup.
+
+Validation: reproduced the lockfile failure with Poetry 2.1.1 before the fix;
+its `poetry check --lock` and `poetry install` pass afterward. Ruff, mypy,
+all 62 tests and `pip check` pass locally on Python 3.12. The Docker dependency
+export succeeds with Poetry 1.8.3, and excludes the development tools.
+The full Docker build and a new GitHub Actions run remain unverified locally.
+
 ## Future syncs
 
 1. Start with a clean worktree and fetch both remotes. Record the exact source

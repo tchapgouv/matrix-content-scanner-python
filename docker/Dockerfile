@@ -100,10 +100,6 @@ RUN python -m pip uninstall --yes pip \
 # Copy the necessary project files into the image.
 COPY --from=builder /install /usr/local
 
-# Packaging tools and their vendored dependencies are only needed at build time.
-RUN python -m pip check \
-  && python -m pip uninstall --yes pip setuptools wheel
-
 # Create the directory in which long-lived configuration and secrets will live. We switch
 # to it to ensure any automatically-generated secret is persisted when the container is
 # destroyed.
