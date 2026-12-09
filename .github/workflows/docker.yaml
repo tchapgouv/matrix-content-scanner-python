@@ -13,8 +13,10 @@ on:
         required: true
         type: string
 
-# Disable all permissions for the GITHUB_TOKEN access token by default.
-permissions: {}
+permissions:
+  contents: read
+  packages: write
+  id-token: write # needed for signing the images with GitHub OIDC Token
 
 jobs:
   build:

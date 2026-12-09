@@ -114,6 +114,8 @@ humanfriendly = ">=10.0"
 canonicaljson = ">=1.6.3"
 
 [tool.poetry.dev-dependencies]
+# Needed for local Rust builds, but not when running the installed scanner.
+setuptools-rust = ">=1.13.0"
 # for linting and formatting
 ruff = "^0.17.5"
 # for type checking
